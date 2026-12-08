@@ -28,7 +28,7 @@ devices:
     module_name: asyncroscopy.instruments.electron_microscope.hardware.corrector_digital_twin
   blobnet:
     class_name: BLOBNET
-    module_name: asyncroscopy.mcp.blobnet
+    module_name: asyncroscopy.mcp.blob_net
     properties:
       # The BlobNet clone: https://github.com/AustinHouston/BlobNet
       # Must contain blobnet/ and artifacts/manuscript_models/<model_name>/unet_best.pth
