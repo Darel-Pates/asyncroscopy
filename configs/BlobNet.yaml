@@ -1,0 +1,55 @@
+# The digital twin plus the BlobNet atomic-column detector.
+#
+#     uv run startup_scripts/run_servers.py --yaml configs/BlobNet.yaml
+#
+# BLOBNET needs no launcher of its own: run_servers.py starts any device given
+# a module_name, a class_name and a properties block. Add the same blobnet
+# entry below to Spectra300.yaml to run it against the microscope instead.
+
+instrument:
+  class_name: DigitalTwin
+  file: asyncroscopy/instruments/electron_microscope/digital_twin.py
+  description: "Digital Twin with BlobNet column detection"
+  timeout_seconds: 120
+
+devices:
+  camera:
+    module_name: asyncroscopy.instruments.electron_microscope.detectors.camera
+  data:
+    module_name: asyncroscopy.data.data
+  eds:
+    module_name: asyncroscopy.instruments.electron_microscope.detectors.eds
+  scan:
+    module_name: asyncroscopy.instruments.electron_microscope.hardware.scan
+  stage:
+    module_name: asyncroscopy.instruments.electron_microscope.hardware.stage
+  corrector:
+    class_name: DigitalTwinCorrector
+    module_name: asyncroscopy.instruments.electron_microscope.hardware.corrector_digital_twin
+  blobnet:
+    class_name: BLOBNET
+    module_name: asyncroscopy.mcp.blobnet
+    properties:
+      # The BlobNet clone: https://github.com/AustinHouston/BlobNet
+      # Must contain blobnet/ and artifacts/manuscript_models/<model_name>/unet_best.pth
+      blobnet_root: ~/BlobNet
+      # random = BlobNet with no lattice prior. Also: hexagonal, square.
+      model_name: random
+      # 'cuda' rather than 'auto' on purpose: the device goes to FAULT if the
+      # GPU is missing instead of quietly running on the processor. Set it to
+      # 'cpu' to run without one.
+      compute_device: cuda
+
+tango:
+  host: localhost
+  port: 9094
+  reset_database_file: true
+
+tiled:
+  host: localhost
+  port: 9091
+  acquisition_dir: outputs/tiled_acquisitions
+  autostart: true
+  register_on_startup: false
+
+device_timeout_seconds: 120
